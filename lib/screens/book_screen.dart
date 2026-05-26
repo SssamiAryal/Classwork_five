@@ -29,19 +29,14 @@ class _BookScreenState extends ConsumerState<BookScreen> {
         child: Material(
           color: Colors.transparent,
           child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 10,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.green,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               text,
-              style: const TextStyle(
-                color: Colors.white,
-              ),
+              style: const TextStyle(color: Colors.white),
             ),
           ),
         ),
@@ -180,9 +175,54 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                   ],
                 ),
               ),
+
               const SizedBox(height: 15),
+
               if (state.isLoading)
                 const CircularProgressIndicator(),
+
+              const SizedBox(height: 10),
+
+              state.books.isEmpty
+                  ? const Text(
+                      "No Books Added",
+                      style: TextStyle(color: Colors.grey),
+                    )
+                  : ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: state.books.length,
+                      itemBuilder: (context, index) {
+                        final book = state.books[index];
+
+                        return Card(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          child: ListTile(
+                            title: Text(book.bookName),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("ISBN: ${book.isbnNumber}"),
+                                Text("Price: Rs ${book.bookPrice}"),
+                                Text("Author: ${book.author.authorName}"),
+                              ],
+                            ),
+
+                            trailing: IconButton(
+                              icon: const Icon(
+                                Icons.delete,
+                                color: Colors.red,
+                              ),
+                              onPressed: () {
+                                ref
+                                    .read(bookViewModelProvider.notifier)
+                                    .deleteBook(index);
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
             ],
           ),
         ),
